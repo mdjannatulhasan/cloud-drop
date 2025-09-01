@@ -1,6 +1,6 @@
 # ☁️ CloudDrop
 
-A lightweight, framework-agnostic file uploader with drag & drop, progress tracking, and React support.
+The last file uploader you'll ever need. Universal, lightweight, framework-agnostic with drag & drop, progress tracking, and React support.
 
 [![npm version](https://badge.fury.io/js/cloud-drop.svg)](https://badge.fury.io/js/cloud-drop)
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/cloud-drop)](https://bundlephobia.com/result?p=cloud-drop)
