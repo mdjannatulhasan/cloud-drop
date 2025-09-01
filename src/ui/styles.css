@@ -1,0 +1,283 @@
+/* CloudDrop Default Styles */
+.clouddrop-uploader {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+  transition: all 0.2s ease;
+  min-height: 200px;
+}
+
+.clouddrop-uploader.clouddrop-dragover {
+  border-color: #3b82f6;
+  background: #eff6ff;
+  transform: scale(1.02);
+}
+
+.clouddrop-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  cursor: pointer;
+  position: relative;
+}
+
+.clouddrop-content {
+  text-align: center;
+  color: #6b7280;
+}
+
+.clouddrop-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.clouddrop-text {
+  font-size: 1.1rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.clouddrop-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.clouddrop-files {
+  border-top: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 0 0 6px 6px;
+}
+
+.clouddrop-file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+}
+
+.clouddrop-file-item:last-child {
+  border-bottom: none;
+}
+
+.clouddrop-file-item:hover {
+  background: #f9fafb;
+}
+
+.clouddrop-file-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.clouddrop-file-icon {
+  font-size: 1.5rem;
+  margin-right: 0.75rem;
+  flex-shrink: 0;
+}
+
+.clouddrop-file-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.clouddrop-file-name {
+  font-weight: 500;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.25rem;
+}
+
+.clouddrop-file-size {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.clouddrop-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.clouddrop-upload-btn,
+.clouddrop-cancel-btn,
+.clouddrop-remove-btn {
+  padding: 0.375rem 0.75rem;
+  border-radius: 4px;
+  border: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clouddrop-upload-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+.clouddrop-upload-btn:hover {
+  background: #2563eb;
+}
+
+.clouddrop-cancel-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.clouddrop-cancel-btn:hover {
+  background: #dc2626;
+}
+
+.clouddrop-remove-btn {
+  background: #6b7280;
+  color: white;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.clouddrop-remove-btn:hover {
+  background: #4b5563;
+}
+
+.clouddrop-progress {
+  width: 100%;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.clouddrop-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  position: relative;
+}
+
+.clouddrop-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  animation: clouddrop-shimmer 1.5s infinite;
+}
+
+@keyframes clouddrop-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.clouddrop-error {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: #fef2f2;
+  border-radius: 4px;
+  border: 1px solid #fecaca;
+}
+
+/* Responsive design */
+@media (max-width: 640px) {
+  .clouddrop-file-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .clouddrop-file-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .clouddrop-text {
+    font-size: 1rem;
+  }
+  
+  .clouddrop-icon {
+    font-size: 2.5rem;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .clouddrop-uploader {
+    background: #1f2937;
+    border-color: #374151;
+  }
+  
+  .clouddrop-uploader.clouddrop-dragover {
+    background: #1e3a8a;
+    border-color: #3b82f6;
+  }
+  
+  .clouddrop-content {
+    color: #9ca3af;
+  }
+  
+  .clouddrop-files {
+    background: #111827;
+    border-color: #374151;
+  }
+  
+  .clouddrop-file-item {
+    border-color: #374151;
+  }
+  
+  .clouddrop-file-item:hover {
+    background: #1f2937;
+  }
+  
+  .clouddrop-file-name {
+    color: #f9fafb;
+  }
+  
+  .clouddrop-file-size {
+    color: #9ca3af;
+  }
+  
+  .clouddrop-progress {
+    background: #374151;
+  }
+  
+  .clouddrop-error {
+    background: #7f1d1d;
+    border-color: #991b1b;
+    color: #fca5a5;
+  }
+}

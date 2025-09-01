@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+            content="width=device-width, initial-scale=1.0">
+        <title>CloudDrop Test</title>
+        <link rel="stylesheet"
+            href="dist/style.css">
+    </head>
+
+    <body>
+        <div style="max-width: 600px; margin: 2rem auto; padding: 2rem;">
+            <h1>☁️ CloudDrop Test</h1>
+            <p>Testing the built package...</p>
+
+            <div id="uploader"></div>
+
+            <div id="status"
+                style="margin-top: 1rem; padding: 1rem; background: #f0f9ff; border-radius: 8px; display: none;">
+                <h3>Status</h3>
+                <div id="status-content"></div>
+            </div>
+        </div>
+
+        <script type="module">
+            import { createCloudDrop } from './dist/index.esm.js'
+
+            const uploader = createCloudDrop({
+                endpoint: '/api/upload',
+                multiple: true,
+                accept: ['image/*', 'application/pdf'],
+                maxSize: 5 * 1024 * 1024, // 5MB
+            }, {
+                onStart: (file) => {
+                    console.log('Upload started:', file.name)
+                    updateStatus(`Started uploading: ${file.name}`)
+                },
+                onProgress: (file, progress) => {
+                    console.log('Progress:', file.name, progress + '%')
+                    updateStatus(`Uploading ${file.name}: ${progress}%`)
+                },
+                onComplete: (file, url) => {
+                    console.log('Upload completed:', file.name, url)
+                    updateStatus(`✅ Completed: ${file.name}${url ? ` (${url})` : ''}`)
+                },
+                onError: (file, error) => {
+                    console.error('Upload error:', file.name, error)
+                    updateStatus(`❌ Error: ${file.name} - ${error}`)
+                }
+            })
+
+            document.getElementById('uploader').appendChild(uploader.element)
+
+            function updateStatus(message) {
+                const container = document.getElementById('status')
+                const content = document.getElementById('status-content')
+
+                if (container && content) {
+                    container.style.display = 'block'
+                    content.innerHTML += `<div style="margin: 0.25rem 0; font-size: 0.875rem;">${message}</div>`
+                }
+            }
+        </script>
+    </body>
+
+</html>
