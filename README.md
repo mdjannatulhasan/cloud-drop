@@ -2,8 +2,8 @@
 
 A lightweight, framework-agnostic file uploader with drag & drop, progress tracking, and React support.
 
-[![npm version](https://badge.fury.io/js/clouddrop.svg)](https://badge.fury.io/js/clouddrop)
-[![Bundle Size](https://img.shields.io/bundlephobia/minzip/clouddrop)](https://bundlephobia.com/result?p=clouddrop)
+[![npm version](https://badge.fury.io/js/cloud-drop.svg)](https://badge.fury.io/js/cloud-drop)
+[![Bundle Size](https://img.shields.io/bundlephobia/minzip/cloud-drop)](https://bundlephobia.com/result?p=cloud-drop)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## 🚀 Release Status
@@ -49,15 +49,15 @@ A lightweight, framework-agnostic file uploader with drag & drop, progress track
 ## 📦 Installation
 
 ```bash
-npm install clouddrop
+npm install cloud-drop
 ```
 
 ```bash
-yarn add clouddrop
+yarn add cloud-drop
 ```
 
 ```bash
-pnpm add clouddrop
+pnpm add cloud-drop
 ```
 
 ## 🚀 Quick Start
@@ -65,7 +65,7 @@ pnpm add clouddrop
 ### Vanilla JavaScript
 
 ```javascript
-import { createCloudDrop } from 'clouddrop'
+import { createCloudDrop } from 'cloud-drop'
 
 const uploader = createCloudDrop({
   endpoint: '/api/upload',
@@ -85,7 +85,7 @@ document.getElementById('upload-zone').appendChild(uploader.element)
 ### React
 
 ```jsx
-import { CloudDrop } from 'clouddrop/react'
+import { CloudDrop } from 'cloud-drop/react'
 
 function App() {
   return (
@@ -176,7 +176,7 @@ Creates a new CloudDrop uploader instance.
 #### `useCloudDrop` Hook
 
 ```jsx
-import { useCloudDrop } from 'clouddrop/react'
+import { useCloudDrop } from 'cloud-drop/react'
 
 function MyComponent() {
   const {
@@ -318,7 +318,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔗 Links
 
 - [GitHub Repository](https://github.com/mdjannatulhasan/cloud-drop)
-- [npm Package](https://www.npmjs.com/package/clouddrop)
+- [npm Package](https://www.npmjs.com/package/cloud-drop)
 - [Documentation](https://github.com/mdjannatulhasan/cloud-drop#readme)
 
 ---

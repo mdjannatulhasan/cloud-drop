@@ -1,5 +1,5 @@
 {
-    "name": "clouddrop",
+    "name": "cloud-drop",
     "version": "0.1.0",
     "description": "The last file uploader you'll ever need. Lightweight, framework-agnostic with drag & drop, progress tracking, and React support.",
     "main": "dist/index.js",

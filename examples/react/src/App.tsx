@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CloudDrop, useCloudDrop } from 'clouddrop'
+import { CloudDrop, useCloudDrop } from 'cloud-drop'
 import './App.css'
 
 function App() {
