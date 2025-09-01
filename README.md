@@ -6,6 +6,34 @@ A lightweight, framework-agnostic file uploader with drag & drop, progress track
 [![Bundle Size](https://img.shields.io/bundlephobia/minzip/clouddrop)](https://bundlephobia.com/result?p=clouddrop)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+## 🚀 Release Status
+
+**Current Version**: v0.1.0 (MVP)  
+**Status**: 🚧 In Development - Month 1 MVP Phase  
+**Next Release**: v1.0.0 (Stable MVP)
+
+### ✅ MVP Features Completed
+- [x] Vanilla JS uploader with drag & drop
+- [x] React wrapper component and hook
+- [x] Progress tracking and cancel functionality
+- [x] File validation (type, size)
+- [x] Beautiful default UI with dark mode
+- [x] TypeScript support
+- [x] Optimal bundle size (< 25kb)
+- [x] Example projects and documentation
+
+### 🚧 Currently Working On
+- [ ] npm package publication
+- [ ] GitHub repository setup
+- [ ] Demo site deployment
+
+### 📋 Roadmap (v2.0+)
+- [ ] Chunked uploads with pause/resume
+- [ ] Multi-provider support (S3, GCS, R2, Firebase)
+- [ ] Vue/Svelte/Angular wrappers
+- [ ] Offline-first with queue & retry
+- [ ] Advanced UI customization
+
 ## ✨ Features
 
 - 🎯 **Framework Agnostic** - Works with vanilla JS and React

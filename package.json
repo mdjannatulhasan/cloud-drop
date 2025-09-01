@@ -1,7 +1,7 @@
 {
     "name": "clouddrop",
     "version": "0.1.0",
-    "description": "A lightweight, framework-agnostic file uploader with drag & drop, progress tracking, and React support",
+    "description": "The last file uploader you'll ever need. Lightweight, framework-agnostic with drag & drop, progress tracking, and React support.",
     "main": "dist/index.js",
     "module": "dist/index.esm.js",
     "types": "dist/index.d.ts",
@@ -25,7 +25,12 @@
         "vanilla-js",
         "typescript",
         "progress",
-        "presigned-url"
+        "presigned-url",
+        "framework-agnostic",
+        "uploader",
+        "file-handler",
+        "cloud-storage",
+        "mvp"
     ],
     "author": "mdjannatulhasan",
     "license": "MIT",
