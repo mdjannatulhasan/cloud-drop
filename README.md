@@ -8,42 +8,26 @@ The last file uploader you'll ever need. Universal, lightweight, framework-agnos
 
 ## 🚀 Release Status
 
-**Current Version**: v0.1.0 (MVP)  
-**Status**: 🚧 In Development - Month 1 MVP Phase  
-**Next Release**: v1.0.0 (Stable MVP)
-
-### ✅ MVP Features Completed
-- [x] Vanilla JS uploader with drag & drop
-- [x] React wrapper component and hook
-- [x] Progress tracking and cancel functionality
-- [x] File validation (type, size)
-- [x] Beautiful default UI with dark mode
-- [x] TypeScript support
-- [x] Optimal bundle size (< 25kb)
-- [x] Example projects and documentation
-
-### 🚧 Currently Working On
-- [ ] npm package publication
-- [ ] GitHub repository setup
-- [ ] Demo site deployment
+**Current Version**: v1.0.0 (stable). See [CHANGELOG.md](CHANGELOG.md).
 
 ### 📋 Roadmap (v2.0+)
 - [ ] Chunked uploads with pause/resume
-- [ ] Multi-provider support (S3, GCS, R2, Firebase)
+- [ ] Storage adapters (S3, GCS, R2, Firebase) beyond presigned URLs
 - [ ] Vue/Svelte/Angular wrappers
 - [ ] Offline-first with queue & retry
-- [ ] Advanced UI customization
 
 ## ✨ Features
 
-- 🎯 **Framework Agnostic** - Works with vanilla JS and React
+- 🎯 **Framework Agnostic** - Works with vanilla JS and React (React is optional and only loaded from `cloud-drop/react`)
 - 🖱️ **Drag & Drop** - Intuitive file selection with visual feedback
 - 📊 **Progress Tracking** - Real-time upload progress with cancel support
 - ✅ **File Validation** - Type and size validation out of the box
 - 🎨 **Customizable UI** - Beautiful default UI with full customization options
 - 📱 **Responsive** - Works great on desktop and mobile
 - 🌙 **Dark Mode** - Automatic dark mode support
-- 🚀 **Lightweight** - Under 25kb gzipped
+- ☁️ **Presigned URLs** - PUT files straight to S3, R2 or GCS with a URL per file
+- ♿ **Accessible** - Keyboard-operable drop zone, progress announced to screen readers
+- 🚀 **Lightweight** - About 6 kB gzipped, no dependencies
 - 🔧 **TypeScript** - Full TypeScript support
 
 ## 📦 Installation
@@ -80,6 +64,19 @@ const uploader = createCloudDrop({
 })
 
 document.getElementById('upload-zone').appendChild(uploader.element)
+```
+
+The default styles are added to the page automatically. If your Content Security Policy blocks inline styles, import
+the stylesheet instead: `import 'cloud-drop/style.css'`.
+
+### Without a build step
+
+```html
+<script src="https://unpkg.com/cloud-drop@1/dist/index.umd.js"></script>
+<script>
+  const uploader = CloudDrop.createCloudDrop({ endpoint: '/api/upload' })
+  document.body.appendChild(uploader.element)
+</script>
 ```
 
 ### React
@@ -119,14 +116,22 @@ Creates a new CloudDrop uploader instance.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `endpoint` | `string` | **required** | Upload endpoint URL or presigned URL |
-| `multiple` | `boolean` | `false` | Allow multiple file selection |
-| `accept` | `string[]` | `[]` | Accepted file types (MIME types or extensions) |
+| `endpoint` | `string \| (file: File) => string \| Promise<string>` | **required** | Upload URL, or a function returning the URL for each file (presigned URLs) |
+| `method` | `'POST' \| 'PUT'` | `'POST'` | `POST` sends multipart form data; `PUT` sends the raw file (presigned URLs) |
+| `fieldName` | `string` | `'file'` | Form field that holds the file (`POST`) |
+| `multiple` | `boolean` | `false` | Allow several files; when `false` a new file replaces the current one |
+| `accept` | `string[]` | `[]` | Accepted types: MIME types, wildcards (`image/*`) or extensions (`.docx`) |
 | `maxSize` | `number` | `undefined` | Maximum file size in bytes |
-| `headers` | `Record<string, string>` | `{}` | Custom headers for upload request |
-| `formData` | `Record<string, string \| Blob>` | `{}` | Additional form data to send |
-| `showUI` | `boolean` | `true` | Whether to show default UI |
-| `className` | `string` | `''` | Custom CSS class for the uploader element |
+| `autoUpload` | `boolean` | `false` | Start uploading as soon as files are added |
+| `headers` | `Record<string, string>` | `{}` | Custom headers for the upload request |
+| `formData` | `Record<string, string \| Blob>` | `{}` | Additional form fields (`POST`) |
+| `withCredentials` | `boolean` | `false` | Send cookies with cross-origin uploads |
+| `showUI` | `boolean` | `true` | Whether to show the default UI |
+| `className` | `string` | `''` | Extra CSS class for the uploader element |
+
+Files that fail validation are listed with the reason, reported through `onError`, and never uploaded.
+The upload URL is read from the JSON response (`url`, `location`, `Location` or `fileUrl`), or is the response text
+if that is a URL. For `PUT` with an empty response it is the endpoint without its query string.
 
 #### CloudDropEvents
 
@@ -139,6 +144,7 @@ Creates a new CloudDrop uploader instance.
 | `onCancel` | `(file: CloudDropFile) => void` | Called when upload is cancelled |
 | `onFilesAdded` | `(files: CloudDropFile[]) => void` | Called when files are added |
 | `onFilesRemoved` | `(files: CloudDropFile[]) => void` | Called when files are removed |
+| `onChange` | `(files: CloudDropFile[]) => void` | Called after any change to the list, a status or progress |
 
 #### CloudDropInstance
 
@@ -147,31 +153,35 @@ Creates a new CloudDrop uploader instance.
 | `element` | `HTMLElement` | The DOM element containing the uploader |
 | `files` | `CloudDropFile[]` | Array of current files |
 | `addFiles(files)` | `(files: FileList \| File[]) => void` | Manually add files |
+| `browse()` | `() => void` | Open the browser's file picker |
 | `removeFile(fileId)` | `(fileId: string) => void` | Remove a file |
 | `uploadFile(fileId)` | `(fileId: string) => Promise<void>` | Upload a specific file |
-| `uploadAll()` | `() => Promise<void>` | Upload all pending files |
-| `cancelUpload(fileId)` | `(fileId: string) => void` | Cancel a specific upload |
+| `uploadAll()` | `() => Promise<void>` | Upload all pending and cancelled files |
+| `cancelUpload(fileId)` | `(fileId: string) => void` | Cancel a specific upload (it can be uploaded again later) |
 | `cancelAll()` | `() => void` | Cancel all uploads |
 | `destroy()` | `() => void` | Clean up the uploader |
 
 ### React API
 
+React components are in `cloud-drop/react`. They take every config option and event above as props.
+
 #### `<CloudDrop />` Component
 
 ```jsx
+import { CloudDrop } from 'cloud-drop/react'
+
 <CloudDrop
   endpoint="/api/upload"
-  multiple={true}
+  multiple
   accept={['image/*']}
   maxSize={5 * 1024 * 1024}
   onComplete={(file, url) => console.log('Done:', url)}
-  children={({ files, uploadFile, uploadAll, isUploading }) => (
-    <div>
-      {/* Custom UI */}
-    </div>
-  )}
 />
 ```
+
+Pass a function as children to draw your own UI (see [Custom UI with Render Props](#custom-ui-with-render-props)).
+It receives `files`, `addFiles`, `browse`, `uploadFile`, `uploadAll`, `removeFile`, `cancelUpload`, `cancelAll`,
+`isUploading` and `hasFiles`.
 
 #### `useCloudDrop` Hook
 
@@ -181,6 +191,7 @@ import { useCloudDrop } from 'cloud-drop/react'
 function MyComponent() {
   const {
     files,
+    addFiles,
     uploadFile,
     uploadAll,
     removeFile,
@@ -193,12 +204,16 @@ function MyComponent() {
   })
 
   return (
-    <div>
-      {/* Your custom UI */}
+    <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files) }}>
+      {files.map((f) => <p key={f.id}>{f.name}: {f.status} {f.progress}%</p>)}
+      {hasFiles && <button onClick={uploadAll} disabled={isUploading}>Upload</button>}
     </div>
   )
 }
 ```
+
+Event handlers and options such as `endpoint` and `headers` can change between renders; the latest values are used.
+Changing `multiple`, `accept`, `showUI` or `className` creates a fresh uploader with an empty list.
 
 ## 🎨 Customization
 
@@ -222,13 +237,10 @@ CloudDrop comes with beautiful default styles, but you can easily customize them
 ### Custom UI with Render Props
 
 ```jsx
-<CloudDrop endpoint="/api/upload" showUI={false}>
-  {({ files, uploadFile, isUploading }) => (
+<CloudDrop endpoint="/api/upload">
+  {({ files, browse, uploadFile }) => (
     <div className="my-custom-uploader">
-      <input 
-        type="file" 
-        onChange={(e) => {/* handle file selection */}} 
-      />
+      <button onClick={browse}>Choose files</button>
       {files.map(file => (
         <div key={file.id}>
           <span>{file.name}</span>
@@ -244,17 +256,22 @@ CloudDrop comes with beautiful default styles, but you can easily customize them
 
 ## 🔧 Advanced Usage
 
-### Presigned URLs
+### Presigned URLs (S3, R2, GCS)
+
+Ask your backend for a presigned URL per file and `PUT` the file to it:
 
 ```javascript
 const uploader = createCloudDrop({
-  endpoint: 'https://s3.amazonaws.com/bucket/presigned-url',
-  multiple: true,
-  headers: {
-    'Content-Type': 'multipart/form-data'
-  }
+  method: 'PUT',
+  endpoint: async (file) => {
+    const res = await fetch(`/api/presign?name=${encodeURIComponent(file.name)}&type=${file.type}`)
+    return (await res.json()).url
+  },
 })
 ```
+
+The file's type is sent as `Content-Type` unless you set that header yourself. The bucket's CORS rules must allow
+`PUT` from your site.
 
 ### Custom Form Data
 
@@ -282,12 +299,23 @@ const uploader = createCloudDrop({
 })
 ```
 
+## 🧪 Running the examples
+
+```bash
+npm install
+npm run build
+node examples/server.mjs     # tiny upload server, no dependencies
+```
+
+Open http://localhost:4000/examples/vanilla/. For the React example run `npm install && npm run dev` in
+`examples/react` while the server is running.
+
 ## 📱 Browser Support
 
-- Chrome 60+
-- Firefox 55+
-- Safari 12+
-- Edge 79+
+- Chrome 80+
+- Firefox 74+
+- Safari 13.1+
+- Edge 80+
 
 ## 🤝 Contributing
 
@@ -311,9 +339,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📊 Bundle Size
 
-- **Minified**: ~15kb
-- **Minified + Gzipped**: ~5kb
-- **With React support**: ~20kb minified + gzipped
+- Core (`cloud-drop`, styles included): ~6 kB minified + gzipped
+- React wrapper (`cloud-drop/react`): ~1.3 kB more
 
 ## 🔗 Links
 

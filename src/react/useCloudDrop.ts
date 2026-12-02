@@ -1,15 +1,18 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { createCloudDrop, CloudDropConfig, CloudDropEvents, CloudDropFile, CloudDropInstance } from '../index'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createCloudDrop } from '../index.js'
+import type { CloudDropConfig, CloudDropEvents, CloudDropFile, CloudDropInstance } from '../types.js'
 
-export interface UseCloudDropOptions extends CloudDropConfig {
+export interface UseCloudDropOptions extends CloudDropConfig, CloudDropEvents {
+  /** Event handlers as one object; the same handlers can also be passed directly (onComplete, onError, ...) */
   events?: CloudDropEvents
-  autoUpload?: boolean
 }
 
 export interface UseCloudDropReturn {
   files: CloudDropFile[]
   uploader: CloudDropInstance | null
-  containerRef: React.RefObject<HTMLDivElement>
+  addFiles: (files: FileList | File[]) => void
+  /** Open the browser's file picker */
+  browse: () => void
   uploadFile: (fileId: string) => Promise<void>
   uploadAll: () => Promise<void>
   removeFile: (fileId: string) => void
@@ -19,126 +22,74 @@ export interface UseCloudDropReturn {
   hasFiles: boolean
 }
 
+const EVENT_NAMES = ['onStart', 'onProgress', 'onComplete', 'onError', 'onCancel', 'onFilesAdded', 'onFilesRemoved', 'onChange'] as const
+
+function splitOptions(options: UseCloudDropOptions): { config: CloudDropConfig; events: CloudDropEvents } {
+  const { events: grouped, ...rest } = options
+  const config = { ...rest } as CloudDropConfig & CloudDropEvents
+  const events: CloudDropEvents = { ...grouped }
+  for (const name of EVENT_NAMES) {
+    if (config[name]) (events as Record<string, unknown>)[name] = config[name]
+    delete config[name]
+  }
+  return { config, events }
+}
+
 export function useCloudDrop(options: UseCloudDropOptions): UseCloudDropReturn {
   const [files, setFiles] = useState<CloudDropFile[]>([])
-  const [isUploading, setIsUploading] = useState(false)
-  const uploaderRef = useRef<CloudDropInstance | null>(null)
-  const containerRef = useRef<HTMLDivElement | null>(null)
+  const [uploader, setUploader] = useState<CloudDropInstance | null>(null)
+  // the latest options, read when an event fires or an upload starts, so handlers and settings never go stale
+  const latest = useRef(splitOptions(options))
+  latest.current = splitOptions(options)
 
-  const { events, autoUpload, ...config } = options
+  // Only these change the uploader's DOM, so only they create a new uploader (which starts with an empty list).
+  // Everything else (endpoint, headers, maxSize, ...) is applied to the running uploader.
+  const { multiple, showUI, className } = latest.current.config
+  const accept = latest.current.config.accept?.join(',')
 
-  // Initialize uploader
   useEffect(() => {
-    const uploader = createCloudDrop(config, {
-      ...events,
-      onFilesAdded: (newFiles) => {
-        setFiles(prev => [...prev, ...newFiles])
-        events?.onFilesAdded?.(newFiles)
-        
-        if (autoUpload) {
-          newFiles.forEach(file => uploader.uploadFile(file.id))
-        }
+    const forward: Record<string, unknown> = {}
+    for (const name of EVENT_NAMES) {
+      forward[name] = (...args: unknown[]) => (latest.current.events[name] as ((...a: unknown[]) => void) | undefined)?.(...args)
+    }
+    const instance = createCloudDrop(latest.current.config, {
+      ...forward,
+      onChange: (list) => {
+        setFiles(list.map((f) => ({ ...f })))
+        latest.current.events.onChange?.(list)
       },
-      onFilesRemoved: (removedFiles) => {
-        setFiles(prev => prev.filter(f => !removedFiles.some(rf => rf.id === f.id)))
-        events?.onFilesRemoved?.(removedFiles)
-      },
-      onStart: (file) => {
-        setIsUploading(true)
-        events?.onStart?.(file)
-      },
-      onProgress: (file, progress) => {
-        setFiles(prev => prev.map(f => 
-          f.id === file.id ? { ...f, progress, status: 'uploading' } : f
-        ))
-        events?.onProgress?.(file, progress)
-      },
-      onComplete: (file, url) => {
-        setFiles(prev => prev.map(f => 
-          f.id === file.id ? { ...f, status: 'completed', url } : f
-        ))
-        events?.onComplete?.(file, url)
-        
-        // Check if all uploads are done
-        const stillUploading = files.some(f => f.status === 'uploading')
-        if (!stillUploading) {
-          setIsUploading(false)
-        }
-      },
-      onError: (file, error) => {
-        setFiles(prev => prev.map(f => 
-          f.id === file.id ? { ...f, status: 'error', error } : f
-        ))
-        events?.onError?.(file, error)
-        
-        // Check if all uploads are done
-        const stillUploading = files.some(f => f.status === 'uploading')
-        if (!stillUploading) {
-          setIsUploading(false)
-        }
-      },
-      onCancel: (file) => {
-        setFiles(prev => prev.map(f => 
-          f.id === file.id ? { ...f, status: 'cancelled', progress: 0 } : f
-        ))
-        events?.onCancel?.(file)
-        
-        // Check if all uploads are done
-        const stillUploading = files.some(f => f.status === 'uploading')
-        if (!stillUploading) {
-          setIsUploading(false)
-        }
-      }
     })
-
-    uploaderRef.current = uploader
-
+    setUploader(instance)
+    setFiles([])
     return () => {
-      uploader.destroy()
-      uploaderRef.current = null
+      instance.destroy()
+      setUploader(null)
     }
-  }, [config.endpoint, config.multiple, config.accept, config.maxSize])
+  }, [multiple, showUI, className, accept])
 
-  const uploadFile = useCallback(async (fileId: string) => {
-    if (uploaderRef.current) {
-      await uploaderRef.current.uploadFile(fileId)
-    }
-  }, [])
+  useEffect(() => {
+    if (uploader) uploader.config = { ...latest.current.config }
+  })
 
-  const uploadAll = useCallback(async () => {
-    if (uploaderRef.current) {
-      await uploaderRef.current.uploadAll()
-    }
-  }, [])
-
-  const removeFile = useCallback((fileId: string) => {
-    if (uploaderRef.current) {
-      uploaderRef.current.removeFile(fileId)
-    }
-  }, [])
-
-  const cancelUpload = useCallback((fileId: string) => {
-    if (uploaderRef.current) {
-      uploaderRef.current.cancelUpload(fileId)
-    }
-  }, [])
-
-  const cancelAll = useCallback(() => {
-    if (uploaderRef.current) {
-      uploaderRef.current.cancelAll()
-    }
-  }, [])
+  const addFiles = useCallback((list: FileList | File[]) => uploader?.addFiles(list), [uploader])
+  const browse = useCallback(() => uploader?.browse(), [uploader])
+  const uploadFile = useCallback(async (fileId: string) => { await uploader?.uploadFile(fileId) }, [uploader])
+  const uploadAll = useCallback(async () => { await uploader?.uploadAll() }, [uploader])
+  const removeFile = useCallback((fileId: string) => uploader?.removeFile(fileId), [uploader])
+  const cancelUpload = useCallback((fileId: string) => uploader?.cancelUpload(fileId), [uploader])
+  const cancelAll = useCallback(() => uploader?.cancelAll(), [uploader])
 
   return {
     files,
-    uploader: uploaderRef.current,
-    containerRef,
+    uploader,
+    addFiles,
+    browse,
     uploadFile,
     uploadAll,
     removeFile,
     cancelUpload,
     cancelAll,
-    isUploading,
-    hasFiles: files.length > 0
+    isUploading: files.some((f) => f.status === 'uploading'),
+    hasFiles: files.length > 0,
   }
 }

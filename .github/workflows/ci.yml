@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type-check
+      - run: npm test
+      - run: npm run build
+      # install the packed tarball the way users do and load every entry point
+      - name: Check the published package
+        run: |
+          npm pack
+          mkdir -p /tmp/consumer && cd /tmp/consumer && npm init -y > /dev/null
+          npm install "$GITHUB_WORKSPACE"/cloud-drop-*.tgz react react-dom
+          node -e "require('cloud-drop'); require('cloud-drop/react'); require.resolve('cloud-drop/style.css')"
+          node --input-type=module -e "await import('cloud-drop'); await import('cloud-drop/react')"

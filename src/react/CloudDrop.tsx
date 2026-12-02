@@ -1,86 +1,32 @@
-import React, { forwardRef, useEffect, useRef } from 'react'
-import { useCloudDrop, UseCloudDropOptions } from './useCloudDrop'
-import { CloudDropFile } from '../types'
+import { forwardRef, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useCloudDrop, type UseCloudDropOptions, type UseCloudDropReturn } from './useCloudDrop.js'
 
 export interface CloudDropProps extends UseCloudDropOptions {
-  className?: string
-  style?: React.CSSProperties
-  children?: (props: CloudDropRenderProps) => React.ReactNode
+  style?: CSSProperties
+  /** Render your own UI instead of the default one */
+  children?: (props: CloudDropRenderProps) => ReactNode
 }
 
-export interface CloudDropRenderProps {
-  files: CloudDropFile[]
-  uploadFile: (fileId: string) => Promise<void>
-  uploadAll: () => Promise<void>
-  removeFile: (fileId: string) => void
-  cancelUpload: (fileId: string) => void
-  cancelAll: () => void
-  isUploading: boolean
-  hasFiles: boolean
-}
+export type CloudDropRenderProps = Omit<UseCloudDropReturn, 'uploader'>
 
-export const CloudDrop = forwardRef<HTMLDivElement, CloudDropProps>(
-  ({ className, style, children, ...options }, ref) => {
-    const {
-      files,
-      uploader,
-      uploadFile,
-      uploadAll,
-      removeFile,
-      cancelUpload,
-      cancelAll,
-      isUploading,
-      hasFiles
-    } = useCloudDrop(options)
+export const CloudDrop = forwardRef<HTMLDivElement, CloudDropProps>(({ className, style, children, ...options }, ref) => {
+  // with a render function the default UI is not drawn; the uploader then only holds the hidden file input
+  const { uploader, ...renderProps } = useCloudDrop({ ...options, className, showUI: children ? false : options.showUI })
+  const host = useRef<HTMLSpanElement>(null)
 
-    const containerElementRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = host.current
+    if (!el || !uploader) return
+    el.appendChild(uploader.element)
+    return () => uploader.element.remove()
+  }, [uploader])
 
-    // Attach the uploader element to the React component's DOM node
-    useEffect(() => {
-      if (containerElementRef.current && uploader) {
-        // Clear any existing content
-        containerElementRef.current.innerHTML = ''
-        // Append the uploader element
-        containerElementRef.current.appendChild(uploader.element)
-      }
-    }, [uploader])
-
-    const renderProps: CloudDropRenderProps = {
-      files,
-      uploadFile,
-      uploadAll,
-      removeFile,
-      cancelUpload,
-      cancelAll,
-      isUploading,
-      hasFiles
-    }
-
-    if (children) {
-      return (
-        <div ref={ref} className={className} style={style}>
-          {children(renderProps)}
-        </div>
-      )
-    }
-
-    return (
-      <div 
-        ref={(node) => {
-          if (containerElementRef.current !== node) {
-            (containerElementRef as any).current = node
-          }
-          if (typeof ref === 'function') {
-            ref(node)
-          } else if (ref) {
-            ref.current = node
-          }
-        }}
-        className={`clouddrop-react-container ${className || ''}`.trim()}
-        style={style}
-      />
-    )
-  }
-)
+  return (
+    <div ref={ref} className={children ? className : 'clouddrop-react-container'} style={style}>
+      {children?.(renderProps)}
+      <span ref={host} style={children ? { display: 'none' } : { display: 'contents' }} />
+    </div>
+  )
+})
 
 CloudDrop.displayName = 'CloudDrop'

@@ -120,8 +120,8 @@
                 <h2 class="example-title">Presigned URL Uploader</h2>
                 <div class="config-display">
                     <strong>Configuration:</strong><br>
-                    • Endpoint:
-                    https://s3.amazonaws.com/bucket/presigned-url<br>
+                    • Endpoint: a presigned URL per file from /api/presign<br>
+                    • Method: PUT (raw file body)<br>
                     • Multiple files: true<br>
                     • Max size: 10MB<br>
                     • Accept: all files
@@ -137,7 +137,8 @@
         </div>
 
         <script type="module">
-            import { createCloudDrop } from '../../dist/index.esm.js'
+            // run `npm run build && node examples/server.mjs`, then open http://localhost:4000/examples/vanilla/
+            import { createCloudDrop } from '../../dist/index.mjs'
 
             // Example 1: Basic uploader
             const uploader1 = createCloudDrop({
@@ -192,7 +193,12 @@
 
             // Example 3: Presigned URL uploader
             const uploader3 = createCloudDrop({
-                endpoint: 'https://s3.amazonaws.com/bucket/presigned-url',
+                // ask your backend for a presigned URL per file, then PUT the file there (S3, R2, GCS)
+                endpoint: async (file) => {
+                    const res = await fetch('/api/presign?name=' + encodeURIComponent(file.name))
+                    return (await res.json()).url
+                },
+                method: 'PUT',
                 multiple: true,
                 maxSize: 10 * 1024 * 1024, // 10MB
             }, {
@@ -218,7 +224,10 @@
 
                 if (container && content) {
                     container.style.display = 'block'
-                    content.innerHTML += `<div class="status-item">${message}</div>`
+                    const line = document.createElement('div')
+                    line.className = 'status-item'
+                    line.textContent = message // file names come from the user: never insert them as HTML
+                    content.appendChild(line)
                 }
             }
 

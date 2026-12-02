@@ -1,5 +1,5 @@
-import { CloudDropUploader } from './core/uploader'
-import { CloudDropConfig, CloudDropInstance, CloudDropEvents } from './types'
+import { CloudDropUploader } from './core/uploader.js'
+import type { CloudDropConfig, CloudDropInstance, CloudDropEvents } from './types.js'
 
 /**
  * Creates a new CloudDrop uploader instance
@@ -7,29 +7,23 @@ import { CloudDropConfig, CloudDropInstance, CloudDropEvents } from './types'
  * @param events - Event handlers for upload lifecycle
  * @returns CloudDrop instance
  */
-export function createCloudDrop(
-  config: CloudDropConfig,
-  events?: CloudDropEvents
-): CloudDropInstance {
+export function createCloudDrop(config: CloudDropConfig, events?: CloudDropEvents): CloudDropInstance {
   return new CloudDropUploader(config, events)
 }
 
-// Export types for TypeScript users
 export type {
   CloudDropConfig,
   CloudDropFile,
+  CloudDropStatus,
   CloudDropInstance,
   CloudDropEvents,
   ValidationResult,
-  UploadResponse
-} from './types'
+  UploadResponse,
+} from './types.js'
 
-// Export the main class for advanced usage
-export { CloudDropUploader } from './core/uploader'
+// the main class and helpers, for advanced usage
+export { CloudDropUploader, validateFile, formatFileSize } from './core/uploader.js'
 
-// Export React components
-export { CloudDrop, useCloudDrop } from './react'
-export type { CloudDropProps, CloudDropRenderProps, UseCloudDropOptions, UseCloudDropReturn } from './react'
+// React components live in 'cloud-drop/react', so this entry never imports React
 
-// Default export for convenience
 export default createCloudDrop

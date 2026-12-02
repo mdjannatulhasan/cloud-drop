@@ -25,7 +25,7 @@
         </div>
 
         <script type="module">
-            import { createCloudDrop } from './dist/index.esm.js'
+            import { createCloudDrop } from './dist/index.mjs'
 
             const uploader = createCloudDrop({
                 endpoint: '/api/upload',
@@ -59,7 +59,10 @@
 
                 if (container && content) {
                     container.style.display = 'block'
-                    content.innerHTML += `<div style="margin: 0.25rem 0; font-size: 0.875rem;">${message}</div>`
+                    const line = document.createElement('div')
+                    line.style.cssText = 'margin: 0.25rem 0; font-size: 0.875rem;'
+                    line.textContent = message
+                    content.appendChild(line)
                 }
             }
         </script>

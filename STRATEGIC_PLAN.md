@@ -98,29 +98,22 @@ Every SaaS, marketplace, CMS, e-commerce app needs file upload.
 - **Tagline**: "The last file uploader you'll ever need."
 - **Positioning**: developer-friendly, storage-agnostic, universal
 
-## 9. Current Status (Month 1 - MVP)
+## 9. Current Status
 
-### ✅ Completed
-- [x] Core vanilla JS uploader with drag & drop
-- [x] React wrapper component and hook
-- [x] Progress tracking and cancel functionality
-- [x] File validation (type, size)
-- [x] Beautiful default UI with dark mode
-- [x] TypeScript support
-- [x] Build system (Vite) with optimal bundle size
-- [x] Example projects (vanilla JS + React)
-- [x] Comprehensive documentation
+### ✅ v1.0.0 released
+- [x] Core vanilla JS uploader with drag & drop, keyboard access
+- [x] React component and hook (`cloud-drop/react`)
+- [x] Progress, cancel, retry
+- [x] Validation (type, size), rejected files shown with the reason
+- [x] Presigned URL uploads (PUT, URL per file)
+- [x] ESM, CommonJS and UMD builds; types for every module resolution mode
+- [x] Unit tests, lint and CI
+- [x] Runnable examples with a local upload server
 
-### 🚧 In Progress
-- [ ] npm package publication
-- [ ] GitHub repository setup
-- [ ] Demo site deployment
-
-### 📋 Next Steps
-- [ ] Publish to npm
-- [ ] Set up GitHub repository
-- [ ] Create demo site
-- [ ] Community feedback collection
+### 📋 Next Steps (v2.0)
+- [ ] Demo site
+- [ ] Chunked uploads with pause/resume
+- [ ] Storage adapters, framework wrappers (see Roadmap)
 
 ## 10. Contributing
 

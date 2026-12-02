@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CloudDrop, useCloudDrop } from 'cloud-drop'
+import { CloudDrop, useCloudDrop } from 'cloud-drop/react'
 import './App.css'
 
 function App() {
@@ -45,16 +45,15 @@ function App() {
             showUI={false}
             className="custom-uploader"
           >
-            {({ files, uploadFile, uploadAll, removeFile, isUploading, hasFiles }) => (
+            {({ files, addFiles, uploadFile, uploadAll, removeFile, isUploading, hasFiles }) => (
               <div className="custom-uploader-ui">
                 <div className="upload-zone">
                   <input
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
-                      if (e.target.files) {
-                        // Files will be automatically added via the uploader
-                      }
+                      if (e.target.files) addFiles(e.target.files)
+                      e.target.value = ''
                     }}
                     style={{ display: 'none' }}
                     id="custom-file-input"
@@ -159,9 +158,7 @@ function App() {
 }
 
 function HookExample() {
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
-  
-  const { files, uploadFile, uploadAll, removeFile, isUploading, hasFiles } = useCloudDrop({
+  const { files, addFiles, uploadFile, uploadAll, removeFile, isUploading, hasFiles } = useCloudDrop({
     endpoint: '/api/upload',
     multiple: true,
     accept: ['*/*'],
@@ -173,9 +170,8 @@ function HookExample() {
   })
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setSelectedFiles(Array.from(e.target.files))
-    }
+    if (e.target.files) addFiles(e.target.files)
+    e.target.value = ''
   }
 
   return (
@@ -187,7 +183,6 @@ function HookExample() {
           onChange={handleFileSelect}
           className="file-input"
         />
-        <p>Selected: {selectedFiles.length} files</p>
       </div>
       
       {hasFiles && (
