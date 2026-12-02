@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [react(), dts({ include: ['src'], exclude: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'src/test'] })],
   build: {
     lib: {
-      entry: { index: resolve(__dirname, 'src/index.ts'), react: resolve(__dirname, 'src/react/index.ts') },
+      entry: { index: resolve(import.meta.dirname, 'src/index.ts'), react: resolve(import.meta.dirname, 'src/react/index.ts') },
       formats: ['es', 'cjs'],
       fileName: (format, name) => `${name}.${format === 'es' ? 'mjs' : 'cjs'}`,
     },
